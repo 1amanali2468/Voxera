@@ -89,7 +89,7 @@
     if (!userId) return;
     try {
       const res = await fetch(
-        `http://localhost:8000/api/assistant/config/${userId}`,
+        `https://voxeraaiserver.onrender.com/api/assistant/config/${userId}`,
       );
 
       const data = await res.json();
@@ -194,7 +194,7 @@
       status.innerText = "Thinking...";
 
       try {
-        const res = await fetch("http://localhost:8000/api/assistant/ask", {
+        const res = await fetch("https://voxeraaiserver.onrender.com/api/assistant/ask", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
