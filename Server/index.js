@@ -14,7 +14,7 @@ const app = express();
 
 const privateCors = cors({
   origin:[
-    "http://localhost:5173"
+    "https://voxeraai.onrender.com"
   ],
   credentials:true
 });
