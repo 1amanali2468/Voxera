@@ -13,7 +13,7 @@ import {Toaster} from "react-hot-toast";
 
 export const ServerUrl = "https://voxeraaiserver.onrender.com";
 
-export const CLIENT_URL = "http://localhost:5173";
+export const CLIENT_URL = "https://voxeraai.onrender.com";
 
 function App(){
 
