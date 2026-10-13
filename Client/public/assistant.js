@@ -11,7 +11,7 @@
   const link = document.createElement("link");
 
   link.rel = "stylesheet";
-  link.href = "http://localhost:5173/assistant.css";
+  link.href = "https://voxeraai.onrender.com/assistant.css";
 
   document.head.appendChild(link);
 
@@ -59,7 +59,7 @@
 
   <div class="voxera-bottom">
     <button class="voxera-mic">
-      <img src="http://localhost:5173/mic_orig.png" alt="mic" class="voxera-mic-icon" />
+      <img src="https://voxeraai.onrender.com/mic_orig.png" alt="mic" class="voxera-mic-icon" />
     </button>
   </div>
 
@@ -71,7 +71,7 @@
 
   button.className = `voxera-btn theme-${theme}`;
 
-  button.innerHTML = `<img src="http://localhost:5173/logo.png" alt="logo"/>`;
+  button.innerHTML = `<img src="https://voxeraai.onrender.com/logo.png" alt="logo"/>`;
 
   document.body.appendChild(button);
 
