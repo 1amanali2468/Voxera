@@ -1,0 +1,538 @@
+/* toggle button  */
+
+.voxera-btn {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  width: 68px;
+  height: 68px;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  z-index: 999999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: 0.3s;
+}
+
+.voxera-btn img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+
+/* popup */
+
+.voxera-popup {
+  position: fixed;
+  right: 18px;
+  bottom: 98px;
+
+  width: 360px;
+  min-width: 360px;
+  max-width: 360px;
+
+  height: 580px;
+  min-height: 580px;
+  max-height: 580px;
+
+  border-radius: 38px;
+  overflow: hidden;
+
+  z-index: 999999;
+  display: none;
+
+  box-shadow: 0 20px 80px rgba(0, 0, 0, 0.32);
+}
+
+.voxera-overlay {
+  position: absolute;
+  inset: 0;
+}
+
+.voxera-content {
+  position: relative;
+  z-index: 2;
+
+  width: 100%;
+  height: 100%;
+
+  padding: 18px 20px 14px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.voxera-top {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.voxera-orb-wrap {
+  position: relative;
+  margin-top: 2px;
+}
+
+.voxera-orb-glow {
+  position: absolute;
+  inset: 0;
+  transform: scale(1.8);
+  border-radius: 999px;
+  filter: blur(75px);
+  opacity: 0.6;
+}
+
+.voxera-orb {
+  position: relative;
+  width: 118px;
+  height: 118px;
+  border-radius: 999px;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.04);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+.voxera-title {
+  margin-top: 14px;
+  font-size: 28px;
+  line-height: 1.1;
+  font-weight: 700;
+  text-align: center;
+}
+
+.voxera-sub {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.voxera-status {
+  margin-top: 18px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.voxera-wave {
+  margin-top: 8px;
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  height: 28px;
+  opacity: 0;
+  transition: 0.3s;
+}
+
+.voxera-wave.active {
+  opacity: 1;
+}
+
+.voxera-wave span {
+  width: 5px;
+  border-radius: 999px;
+  animation: wave 1.2s infinite ease-in-out;
+}
+
+.voxera-wave span:nth-child(1) {
+  height: 14px;
+}
+
+.voxera-wave span:nth-child(2) {
+  height: 28px;
+}
+
+.voxera-wave span:nth-child(3) {
+  height: 16px;
+}
+
+.voxera-wave span:nth-child(4) {
+  height: 34px;
+}
+
+.voxera-wave span:nth-child(5) {
+  height: 20px;
+}
+
+.voxera-wave span:nth-child(6) {
+  height: 14px;
+}
+
+@keyframes wave {
+  0% {
+    opacity: 0.4;
+    transform: scaleY(0.8);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scaleY(1.2);
+  }
+
+  100% {
+    opacity: 0.4;
+    transform: scaleY(0.8);
+  }
+}
+
+.voxera-user-text {
+  margin-top: 10px;
+  min-height: 20px;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: center;
+  font-weight: 600;
+}
+
+.voxera-ai-text {
+  margin-top: 2px;
+  min-height: 18px;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+  opacity: 0.82;
+}
+
+.voxera-bottom {
+  position: relative;
+  width: 130px;
+  height: 130px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.voxera-mic {
+  position: relative;
+  margin: auto;
+  z-index: 2;
+
+  width: 74px;
+  height: 74px;
+
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  padding: 0;
+  line-height: 0;
+
+  color: white;
+  font-size: 26px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  transition: 0.3s;
+
+  animation: micFloat 2.5s infinite ease-in-out;
+}
+
+.voxera-mic:hover {
+  transform: scale(1.06);
+  filter: brightness(1.1);
+}
+
+@keyframes micFloat {
+  0% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+  100% {
+    transform: translateY(0px);
+  }
+}
+
+.voxera-mic-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  display: block;
+  margin: 0;
+  transform: translate(-50%, -50%);
+}
+
+/* dark theme */
+.theme-dark {
+  background: #050816;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.theme-dark .voxera-overlay {
+  background: radial-gradient(
+    circle at top,
+    rgba(168, 85, 247, 0.18),
+    transparent 45%
+  );
+}
+
+.theme-dark .voxera-orb,
+.theme-dark .voxera-orb-glow {
+  background: linear-gradient(135deg, #4cc9ff, #7c3aed, #ec4899);
+}
+
+.theme-dark .voxera-title {
+  color: white;
+}
+
+.theme-dark .voxera-sub {
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.theme-dark .voxera-status {
+  color: #22e3a6;
+}
+
+.theme-dark .voxera-wave span {
+  background-color: #22e3a6;
+}
+
+.theme-dark .voxera-user-text {
+  color: white;
+}
+
+.theme-dark .voxera-ai-text {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* dark theme buttons */
+
+.theme-dark .voxera-mic,
+.theme-dark.voxera-btn {
+  background: linear-gradient(135deg, #7c3aed, #4f8cff);
+
+  box-shadow:
+    0 0 35px rgba(124, 58, 237, 0.55),
+    0 0 90px rgba(79, 140, 255, 0.38),
+    0 0 140px rgba(124, 58, 237, 0.22);
+}
+
+/* light theme  */
+
+.theme-light {
+  background: linear-gradient(135deg, #ffffff, #eef6ff);
+  border: 1px solid #dbeafe;
+}
+
+.theme-light .voxera-overlay {
+  background: radial-gradient(
+    circle at top,
+    rgba(59, 130, 246, 0.12),
+    transparent 45%
+  );
+}
+
+.theme-light .voxera-orb,
+.theme-light .voxera-orb-glow {
+  background: linear-gradient(135deg, #7dd3fc, #67e8f9, #f5d0fe);
+}
+
+.theme-light .voxera-title {
+  color: #081028;
+}
+
+.theme-light .voxera-sub {
+  color: #475569;
+}
+
+.theme-light .voxera-status {
+  color: #3b82f6;
+}
+
+.theme-light .voxera-wave span {
+  background: #60a5fa;
+}
+
+.theme-light .voxera-user-text {
+  color: #081028;
+}
+
+.theme-light .voxera-ai-text {
+  color: #475569;
+}
+
+/* light theme button */
+
+.theme-light .voxera-mic,
+.theme-light.voxera-btn {
+  background: linear-gradient(135deg, #61a5fa, #06b6d4);
+
+  box-shadow:
+    0 0 30px rgba(59, 130, 246, 0.38),
+    0 0 85px rgba(6, 182, 212, 0.28),
+    0 0 130px rgba(59, 130, 246, 0.16);
+}
+
+/* glass theme  */
+
+.theme-glass {
+  background: rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(45px);
+  -webkit-backdrop-filter: blur(45px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.theme-glass .voxera-overlay {
+  background: radial-gradient(
+    circle at top,
+    rgba(255, 255, 255, 0.05),
+    transparent 45%
+  );
+}
+
+.theme-glass .voxera-orb,
+.theme-glass .voxera-orb-glow {
+  background: linear-gradient(135deg, #bae6fd, #c4b5fd, #f5d0fe);
+}
+
+.theme-glass .voxera-title {
+  color: white;
+}
+
+.theme-glass .voxera-sub {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.theme-glass .voxera-status {
+  color: #a5f3fc;
+}
+
+.theme-glass .voxera-wave span {
+  background: #a5f3fc;
+}
+
+.theme-glass .voxera-user-text {
+  color: white;
+}
+
+.theme-glass .voxera-ai-text {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* glass theme button */
+
+.theme-glass .voxera-mic,
+.theme-glass.voxera-btn {
+  background: linear-gradient(135deg, #38bdf8, #8b5cf6);
+
+  box-shadow:
+    0 0 35px rgba(34, 211, 238, 0.34),
+    0 0 95px rgba(139, 92, 246, 0.28),
+    0 0 150px rgba(56, 189, 248, 0.18);
+}
+
+/* neon theme  */
+
+.theme-neon {
+  background: #03120d;
+  border: 1px solid rgba(16, 185, 129, 0.18);
+}
+
+.theme-neon .voxera-overlay {
+  background: radial-gradient(
+    circle at top,
+    rgba(16, 185, 129, 0.18),
+    transparent 45%
+  );
+}
+
+.theme-neon .voxera-orb,
+.theme-neon .voxera-orb-glow {
+  background: linear-gradient(135deg, #34d399, #10b981, #14b8a6);
+}
+
+.theme-neon .voxera-title {
+  color: #ecfdf5;
+}
+
+.theme-neon .voxera-sub {
+  color: rgba(209, 250, 229, 0.72);
+}
+
+.theme-neon .voxera-status {
+  color: #6ee7b7;
+}
+
+.theme-neon .voxera-wave span {
+  background: #6ee7b7;
+}
+
+.theme-neon .voxera-user-text {
+  color: #ecfdf5;
+}
+
+.theme-neon .voxera-ai-text {
+  color: rgba(209, 250, 229, 0.75);
+}
+
+/* light theme button */
+
+.theme-neon .voxera-mic,
+.theme-neon.voxera-btn {
+  background: linear-gradient(135deg, #10b981, #22c55e);
+
+  box-shadow:
+    0 0 38px rgba(16, 185, 129, 0.45),
+    0 0 100px rgba(34, 197, 94, 0.32),
+    0 0 160px rgba(16, 185, 129, 0.2);
+}
+
+@media (max-width: 640px) {
+  .voxera-popup {
+    width: 340px;
+    min-width: 340px;
+    max-width: 340px;
+
+    height: 560px;
+    min-height: 560px;
+    max-height: 560px;
+
+    right: 50%;
+    transform: translateX(50%);
+    bottom: 82px;
+
+    border-radius: 30px;
+  }
+
+  .voxera-btn {
+    width: 64px;
+    height: 64px;
+    right: 14px;
+    bottom: 14px;
+  }
+
+  .voxera-btn img {
+    width: 30px;
+    height: 30px;
+  }
+
+  .voxera-title {
+    font-size: 26px;
+  }
+
+  .voxera-sub {
+    font-size: 13px;
+  }
+}
