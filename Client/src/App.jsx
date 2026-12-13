@@ -11,9 +11,15 @@ import Navbar from './Components/Navbar';
 import axios from 'axios';
 import {Toaster} from "react-hot-toast";
 
-export const ServerUrl = "http://localhost:8000";
+const isLocal = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
 
-export const CLIENT_URL = "http://localhost:5173";
+export const ServerUrl = isLocal
+  ? "http://localhost:8001"
+  : "https://voxeraaiserver.onrender.com";
+
+export const CLIENT_URL = isLocal
+  ? "http://localhost:5174"
+  : "https://voxeraai.onrender.com";
 
 function App(){
 

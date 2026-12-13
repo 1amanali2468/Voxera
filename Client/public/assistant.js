@@ -3,6 +3,12 @@
   //userData
   const script = document.currentScript;
   const userId = script?.dataset?.userId;
+  const CLIENT_ORIGIN = script?.src
+    ? new URL(script.src).origin
+    : "https://voxeraai.onrender.com";
+  const API_ORIGIN = CLIENT_ORIGIN.includes("localhost")
+    ? "http://localhost:8001"
+    : "https://voxeraaiserver.onrender.com";
 
   const theme = "dark";
   let assistantConfig = null;
@@ -11,7 +17,7 @@
   const link = document.createElement("link");
 
   link.rel = "stylesheet";
-  link.href = "http://localhost:5173/assistant.css";
+  link.href = `${CLIENT_ORIGIN}/assistant.css`;
 
   document.head.appendChild(link);
 
@@ -59,7 +65,7 @@
 
   <div class="voxera-bottom">
     <button class="voxera-mic">
-      <img src="http://localhost:5173/mic_orig.png" alt="mic" class="voxera-mic-icon" />
+      <img src="${CLIENT_ORIGIN}/mic_orig.png" alt="mic" class="voxera-mic-icon" />
     </button>
   </div>
 
@@ -71,7 +77,7 @@
 
   button.className = `voxera-btn theme-${theme}`;
 
-  button.innerHTML = `<img src="http://localhost:5173/logo.png" alt="logo"/>`;
+  button.innerHTML = `<img src="${CLIENT_ORIGIN}/logo.png" alt="logo"/>`;
 
   document.body.appendChild(button);
 
@@ -89,7 +95,7 @@
     if (!userId) return;
     try {
       const res = await fetch(
-        `http://localhost:8000/api/assistant/config/${userId}`,
+        `${API_ORIGIN}/api/assistant/config/${userId}`,
       );
 
       const data = await res.json();
@@ -183,6 +189,21 @@
     let latestTranscript = "";
     let silenceTimer = null;
 
+    const historyKey = `voxera_history_${userId || "default"}`;
+    const getHistory = () => {
+      try {
+        return JSON.parse(sessionStorage.getItem(historyKey) || "[]");
+      } catch {
+        return [];
+      }
+    };
+    const pushHistory = (role, text) => {
+      try {
+        const next = [...getHistory(), { role, text }].slice(-6);
+        sessionStorage.setItem(historyKey, JSON.stringify(next));
+      } catch {}
+    };
+
     const submitQuestion = async (text) => {
       if (!text || submitted) return;
       submitted = true;
@@ -194,7 +215,8 @@
       status.innerText = "Thinking...";
 
       try {
-        const res = await fetch("http://localhost:8000/api/assistant/ask", {
+        const history = getHistory();
+        const res = await fetch(`${API_ORIGIN}/api/assistant/ask`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -203,6 +225,7 @@
             message: text,
             userId,
             currentPath: window.location.pathname,
+            history,
           }),
         });
 
@@ -210,13 +233,19 @@
         console.log(data);
 
         if (data.success) {
+          const reply = data.action === "navigate"
+            ? data.response
+            : data.aiResponse || data.response;
+          pushHistory("user", text);
+          if (reply) pushHistory("model", reply);
+
           if (data.action === "navigate") {
-            speak(data.response);
+            speak(reply);
             setTimeout(() => {
               window.location.href = data.path;
             }, 1500);
           } else {
-            speak(data.aiResponse || data.response);
+            speak(reply);
           }
         } else {
           speak(data.message || "Response error please check your plan");

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { FiCopy, FiPlus } from "react-icons/fi";
 import { FiTrash2 } from "react-icons/fi";
 import toast from "react-hot-toast";
@@ -36,7 +36,40 @@ function Builder({user, setUser}){
   const [pageName, setPageName] = useState("");
   const [pagePath, setPagePath] = useState("");
   const [pageKeywords, setPageKeywords] = useState("");
+  const [websiteUrl, setWebsiteUrl] = useState(user?.websiteUrl || "");
+  const [customText, setCustomText] = useState("");
+  const [syncing, setSyncing] = useState(false);
+  const [leads, setLeads] = useState([]);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!user?.isSetupComplete) return;
+    axios
+      .get(ServerUrl + "/api/user/leads", { withCredentials: true })
+      .then((res) => setLeads(res.data.leads || []))
+      .catch(() => {});
+  }, [user?.isSetupComplete]);
+
+  const syncKnowledge = async () => {
+    if (!websiteUrl.trim() && !customText.trim()) {
+      toast.error("Enter a website URL or FAQ text");
+      return;
+    }
+    setSyncing(true);
+    try {
+      const res = await axios.post(
+        ServerUrl + "/api/user/sync-knowledge",
+        { websiteUrl, customText },
+        { withCredentials: true }
+      );
+      setUser(res.data.user);
+      toast.success(`Indexed ${res.data.count} knowledge chunks`);
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Sync failed");
+    } finally {
+      setSyncing(false);
+    }
+  };
 
   const addPage = ()=>{
     if(!pageName || !pagePath) return;
@@ -69,6 +102,7 @@ function Builder({user, setUser}){
         theme,
         geminiApiKey,
         pages,
+        websiteUrl,
       }
       const res = await axios.post(ServerUrl + "/api/user/save-assistant", data, {withCredentials:true});
       console.log(res.data);
@@ -195,6 +229,27 @@ function Builder({user, setUser}){
 
             <button onClick={()=>setEditAssistant(true)}
             className="mt-6 h-12 px-6 rounded-2xl bg-gradient-to-r from-purple-500 to-emerald-500 text-white font-medium cursor-pointer">Edit Assistant</button>
+
+            {leads.length > 0 && (
+              <div className="mt-8 pt-6 border-t border-gray-100">
+                <h3 className="text-lg font-semibold text-[#081028] mb-3">
+                  Captured Leads ({leads.length})
+                </h3>
+                <div className="space-y-2">
+                  {leads.map((lead) => (
+                    <div
+                      key={lead._id}
+                      className="rounded-2xl border border-gray-100 bg-[#f8fafc] p-3 text-sm flex flex-wrap justify-between gap-2"
+                    >
+                      <span className="font-medium text-[#081028]">
+                        {lead.name || "Visitor"} {lead.email && `· ${lead.email}`} {lead.phone && `· ${lead.phone}`}
+                      </span>
+                      {lead.note && <span className="text-gray-500">{lead.note}</span>}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         )}
 
@@ -373,6 +428,41 @@ function Builder({user, setUser}){
                 ))}
               </div>
             </div>
+            <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6">
+              <div className="flex items-center justify-between mb-4 gap-3 flex-wrap">
+                <div>
+                  <h2 className="text-lg font-semibold">Knowledge Base (RAG)</h2>
+                  <p className="text-sm text-gray-400">
+                    Index your website or FAQs ({user?.knowledgeCount || 0} chunks synced)
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={syncKnowledge}
+                  disabled={syncing}
+                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-500 to-emerald-500 text-white text-sm font-medium disabled:opacity-50 cursor-pointer"
+                >
+                  {syncing ? "Syncing..." : "Sync Knowledge"}
+                </button>
+              </div>
+              <div className="space-y-3">
+                <input
+                  type="url"
+                  placeholder="https://yourwebsite.com"
+                  className="w-full border border-gray-200 rounded-2xl px-4 py-3"
+                  onChange={(e) => setWebsiteUrl(e.target.value)}
+                  value={websiteUrl}
+                />
+                <textarea
+                  rows={3}
+                  placeholder="Optional: Paste extra FAQs, pricing, or product details..."
+                  className="w-full border border-gray-200 rounded-2xl px-4 py-3 resize-none"
+                  onChange={(e) => setCustomText(e.target.value)}
+                  value={customText}
+                />
+              </div>
+            </div>
+
             <button
               onClick={saveAssistant}
               disabled={loading || !assistantName || !businessName ||   !businessType || !businessDescription || !geminiApiKey}

@@ -91,6 +91,14 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    websiteUrl: {
+      type: String,
+      default: "",
+    },
+    knowledgeCount: {
+      type: Number,
+      default: 0,
+    },
   },
   { timestamps: true },
 );

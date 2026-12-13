@@ -45,8 +45,9 @@ function Login({setUser}){
       toast.success("Login Successfully")
       navigate("/");
     } catch(error){
-      toast.error("Login Failed")
-      console.log(error);
+      const msg = error.response?.data?.message || error.code || "Login Failed";
+      toast.error(msg);
+      console.error("Login error:", error);
     }
   }
 

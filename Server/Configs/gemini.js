@@ -4,11 +4,31 @@ const CANDIDATE_MODELS = [
   "gemini-3.5-flash",
 ];
 
+const EMBEDDING_MODELS = ["gemini-embedding-001", "text-embedding-004"];
+
 export const generateGeminiResponse = async ({
-  prompt, apikey, user
+  prompt,
+  contents,
+  systemInstruction,
+  tools,
+  apikey,
+  user,
 }) => {
-  if (!apikey) {
-    throw new Error("Gemini API key missing");
+  if (!apikey) throw new Error("Gemini API key missing");
+
+  const payload = {
+    contents: contents || [{ role: "user", parts: [{ text: prompt }] }],
+    generationConfig: {
+      maxOutputTokens: 150,
+      temperature: 0.5,
+      thinkingConfig: { thinkingBudget: 0 },
+    },
+  };
+  if (systemInstruction) {
+    payload.systemInstruction = { parts: [{ text: systemInstruction }] };
+  }
+  if (tools?.length) {
+    payload.tools = [{ functionDeclarations: tools }];
   }
 
   let lastError = null;
@@ -19,25 +39,8 @@ export const generateGeminiResponse = async ({
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apikey}`,
         {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            contents: [
-              {
-                parts: [
-                  {
-                    text: prompt,
-                  },
-                ],
-              },
-            ],
-            generationConfig: {
-              maxOutputTokens: 60,
-              temperature: 0.5,
-              thinkingConfig: { thinkingBudget: 0 },
-            },
-          }),
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
         }
       );
 
@@ -51,29 +54,23 @@ export const generateGeminiResponse = async ({
         }
 
         const errText = await response.text();
-        console.warn(`Gemini model ${model} returned status ${response.status}:`, errText);
         lastError = new Error(errText);
-
-        // If high demand (503), service error (500), or not found (404), fallback to next model
-        if (response.status === 503 || response.status === 500 || response.status === 404) {
-          continue;
-        }
-
+        if ([503, 500, 404].includes(response.status)) continue;
         throw lastError;
       }
 
-      user.geminiStatus = "active";
-      await user.save();
-
-      const data = await response.json();
-      const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-
-      if (!text) {
-        console.warn(`Gemini model ${model} returned empty response, trying next model`);
-        continue;
+      if (user.geminiStatus !== "active") {
+        user.geminiStatus = "active";
+        await user.save();
       }
 
-      return text.trim();
+      const data = await response.json();
+      const parts = data.candidates?.[0]?.content?.parts || [];
+      const functionCall = parts.find((p) => p.functionCall)?.functionCall || null;
+      const text = parts.map((p) => p.text || "").join("").trim();
+
+      if (!text && !functionCall) continue;
+      return { text, functionCall };
     } catch (error) {
       lastError = error;
       if (error.message?.includes("quota") || error.message?.includes("API key")) {
@@ -84,4 +81,31 @@ export const generateGeminiResponse = async ({
 
   console.error("All candidate Gemini models failed:", lastError?.message);
   throw new Error("AI service temporarily busy. Please try again.");
+};
+
+export const generateEmbedding = async ({ text, apikey }) => {
+  if (!apikey || !text) return null;
+
+  for (const model of EMBEDDING_MODELS) {
+    try {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:embedContent?key=${apikey}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: `models/${model}`,
+            content: { parts: [{ text }] },
+          }),
+        }
+      );
+      if (!res.ok) continue;
+      const data = await res.json();
+      const values = data.embedding?.values;
+      if (Array.isArray(values) && values.length) return values;
+    } catch {
+      continue;
+    }
+  }
+  return null;
 };
